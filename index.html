@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Picture Generator AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#10101d;
+ color:white;
+}
+header{
+ padding:22px;
+ text-align:center;
+ background:#19192b;
+ border-bottom:1px solid #34344b;
+}
+header h1{margin:0;color:#a78bfa}
+header p{color:#aaa}
+main{max-width:650px;margin:auto;padding:20px}
+.card{
+ background:#1d1d30;
+ padding:20px;
+ border-radius:18px;
+ margin-bottom:18px;
+}
+label{display:block;margin:15px 0 8px;font-weight:bold}
+textarea,select,input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #454560;background:#111122;
+ color:white;font-size:15px;
+}
+textarea{height:115px;resize:vertical}
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:12px;background:#8b5cf6;
+ color:white;font-size:17px;font-weight:bold;
+ margin-top:18px;cursor:pointer;
+}
+button:disabled{opacity:.5}
+button:hover{background:#7041d8}
+#preview{
+ width:100%;border-radius:14px;
+ margin-top:15px;display:none;
+}
+#status{text-align:center;color:#c4b5fd;margin-top:15px}
+.download{display:none;text-align:center}
+.download a{color:#a78bfa;font-weight:bold}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✨ Picture Generator AI</h1>
+<p>Turn your imagination into pictures</p>
+</header>
+
+<main>
+<div class="card">
+<h2>🎨 Create Your Picture</h2>
+
+<label>Describe Your Image</label>
+<textarea id="prompt" placeholder="Example: A beautiful futuristic city at sunset..."></textarea>
+
+<label>Choose Image Style</label>
+<select id="style">
+<option value="realistic">Realistic</option>
+<option value="anime">Anime</option>
+<option value="3d">3D Art</option>
+<option value="cartoon">Cartoon</option>
+<option value="fantasy">Fantasy</option>
+<option value="digital painting">Digital Painting</option>
+<option value="watercolor">Watercolor</option>
+<option value="cyberpunk">Cyberpunk</option>
+<option value="pixel art">Pixel Art</option>
+<option value="cinematic">Cinematic</option>
+</select>
+
+<label>Image Shape</label>
+<select id="shape">
+<option value="1024/1024">Square</option>
+<option value="1024/1536">Portrait</option>
+<option value="1536/1024">Landscape</option>
+</select>
+
+<button id="generate" onclick="generateImage()">✨ Generate Image</button>
+<p id="status"></p>
+</div>
+
+<div class="card">
+<h2>🖼️ Your Generated Picture</h2>
+<img id="preview" alt="Generated picture">
+<div class="download" id="download">
+<a id="downloadLink" download="my-picture.png">⬇ Download Picture</a>
+</div>
+</div>
+</main>
+
+<footer>Picture Generator AI © 2026</footer>
+
+<script>
+async function generateImage(){
+ const prompt=document.getElementById("prompt").value.trim();
+ const style=document.getElementById("style").value;
+ const shape=document.getElementById("shape").value;
+ const status=document.getElementById("status");
+ const btn=document.getElementById("generate");
+ const preview=document.getElementById("preview");
+ const download=document.getElementById("download");
+
+ if(!prompt){
+  status.textContent="Please describe your picture first!";
+  return;
+ }
+
+ btn.disabled=true;
+ status.textContent="Creating your picture... Please wait";
+ preview.style.display="none";
+ download.style.display="none";
+
+ try{
+  const fullPrompt=encodeURIComponent(prompt+", "+style+" style, high quality, detailed artwork");
+  const imageURL=`https://image.pollinations.ai/prompt/${fullPrompt}?width=${shape.split("/")[0]}&height=${shape.split("/")[1]}&nologo=true`;
+
+  const response=await fetch(imageURL);
+  if(!response.ok) throw new Error("Image service unavailable");
+
+  const blob=await response.blob();
+  if(!blob.type.startsWith("image/")) throw new Error("Invalid image response");
+
+  const localURL=URL.createObjectURL(blob);
+  preview.src=localURL;
+  preview.style.display="block";
+  document.getElementById("downloadLink").href=localURL;
+  download.style.display="block";
+  status.textContent="🎉 Your picture is ready!";
+ }catch(error){
+  status.textContent="Image could not be generated. Please try again.";
+ }finally{
+  btn.disabled=false;
+ }
+}
+</script>
+</body>
+</html>
